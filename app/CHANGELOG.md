@@ -1,3 +1,7 @@
+## Beta 10.9.95
+- Ripristinata esclusivamente la funzione Alphabet Milano dalla Beta 10.9.92: 1GOOG.MI, EUR, classe C, senza cambi di ticker o conversioni in USD.
+- Nessun cambiamento alle altre funzioni, ai futures, al tema o alla struttura Netlify.
+
 ## Beta 10.9.92
 - Distribuzione completa: incluse tutte e 12 le funzioni Netlify effettivamente richieste dal frontend.
 - Quotazioni Yahoo per strumenti e Alphabet EUR Milano, e indici con verifiche di ticker, valuta e timestamp.
