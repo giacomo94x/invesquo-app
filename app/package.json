@@ -1,7 +1,7 @@
 {
   "name": "finholdra",
   "private": true,
-  "version": "10.9.101",
+  "version": "10.9.102",
   "dependencies": {
     "@netlify/blobs": "^9.0.0"
   }

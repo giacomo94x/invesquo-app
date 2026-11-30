@@ -1,8 +1,7 @@
-Finholdra 10.9.101 — beta completa.
-
-Directory Netlify: base=app; publish=.; functions=netlify/functions.
-
-Nuova funzione: app/netlify/functions/alphabet-history.js.
-Verificare il deploy Git per includere questa funzione.
-Verificare il grafico 1G e 1S di 1GOOG.MI e il prezzo della funzione alphabet: rimasta invariata.
-Se la fonte intraday non rende le candele, la app non inventa un grafico.
+Finholdra Beta 10.9.102 completa
+Caricare nella root del branch beta: app/ e netlify.toml.
+Netlify: base=app; publish=.; functions=netlify/functions (nessuna modifica).
+Prezzo Alphabet: modulo preesistente conservato identico.
+1G: Borsa Italiana /contratti, prezzi scambiati per seduta.
+1S: Yahoo daily 1GOOG.MI EUR (se reperibili) + dati ufficiali Borsa Italiana.
+La disponibilità dei dati sul deploy dipende dalle fonti esterne.

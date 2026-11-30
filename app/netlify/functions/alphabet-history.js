@@ -1,68 +1,60 @@
-// Finholdra · Alphabet C Milano (ISIN US02079K1079) historic candles.
-// This endpoint never substitutes Nasdaq GOOG/USD quotes or recreates intraday prices.
+// Finholdra 10.9.102: authentic Milano GEM Alphabet Class C history.
+// Priority 1G: Borsa Italiana reported intraday contracts; 1S: EUR daily closes.
 'use strict';
-const HEAD={'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, max-age=60'};
-const PAIR='1122334'; // investing.com Milan listing used by the original working Alphabet adapter
-const PAGE='https://it.investing.com/equities/google-inc-c-historical-data?cid='+PAIR;
-const num=x=>Number(String(x??'').replace(/\s/g,'').replace(/\./g,'').replace(',','.'));
-function asMs(x){if(typeof x==='number')return x<1e11?x*1000:x;const t=Date.parse(x);return Number.isFinite(t)?t:NaN;}
-function valid(p){return p&&Number.isFinite(p.t)&&p.t>0&&p.t<=Date.now()+3600000&&Number.isFinite(p.p)&&p.p>80&&p.p<1000;}
-function normalize(raw){
- const data=Array.isArray(raw)?raw:Array.isArray(raw?.data)?raw.data:Array.isArray(raw?.result)?raw.result:[];
- return data.map(r=>{
-  if(Array.isArray(r)) { // Investing chart: timestamp,open,high,low,close (or timestamp,price)
-   const t=asMs(r[0]), o=Number(r[1]), h=Number(r[2]), l=Number(r[3]), c=Number(r[4]),p=Number.isFinite(c)&&c>0?c:o;
-   return {t,p,...(Number.isFinite(o)&&Number.isFinite(h)&&Number.isFinite(l)&&h>=Math.max(o,p)&&l<=Math.min(o,p)?{o,h,l,c:p}:{})};
-  }
-  const t=asMs(r.date??r.time??r.timestamp),p=Number(r.price_close??r.close??r.value??r.price),o=Number(r.price_open??r.open),h=Number(r.price_high??r.high),l=Number(r.price_low??r.low);
-  return {t,p,...(Number.isFinite(o)&&Number.isFinite(h)&&Number.isFinite(l)&&h>=Math.max(o,p)&&l<=Math.min(o,p)?{o,h,l,c:p}:{})};
- }).filter(valid).sort((a,b)=>a.t-b.t).filter((p,i,arr)=>i===0||p.t!==arr[i-1].t);
+const HEAD={'Content-Type':'application/json; charset=utf-8','Cache-Control':'public,max-age=90,stale-while-revalidate=120'};
+const ISIN='US02079K1079';
+const BASE='https://www.borsaitaliana.it';
+const CONTRACTS=BASE+'/borsa/azioni/global-equity-market/contratti.html?isin='+ISIN+'&lang=it&page=';
+const SHEET=BASE+'/borsa/azioni/global-equity-market/dati-completi.html?isin='+ISIN+'&lang=it';
+const CHART='https://query1.finance.yahoo.com/v8/finance/chart/1GOOG.MI';
+const HEADERS={'User-Agent':'Mozilla/5.0 (compatible; Finholdra/1.0)','Accept':'text/html,application/json','Accept-Language':'it-IT,it;q=0.9'};
+function textify(html){return String(html).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;|&#xA0;/gi,' ').replace(/&amp;/gi,'&').replace(/\s+/g,' ').trim();}
+function price(x){const s=String(x||'').trim();return Number(s.replace(/\./g,'').replace(',','.'));}
+// Europe/Rome offset, including DST. Metadata carries the actual exchange date.
+function localTime(dd,mm,yyyy,hh=17,mi=30,ss=0){let year=Number(yyyy);if(year<100)year+=2000;const day=Number(dd),month=Number(mm),hour=Number(hh);if(year<2020||year>2100||day<1||day>31||month<1||month>12||hour>23)return NaN;const lastSun=(month)=>{const end=new Date(Date.UTC(year,month,0));return end.getUTCDate()-end.getUTCDay();};const summer=month>3&&month<10||month===3&&day>lastSun(3)||month===10&&day<lastSun(10);const offset=summer?2:1;return Date.UTC(year,month-1,day,hour-offset,Number(mi),Number(ss));}
+function dayStamp(t){return new Date(t).toISOString().slice(0,10)}
+function isGoodPoint(p){return Number.isFinite(p?.t)&&p.t>0&&p.t<Date.now()+3600000&&Number.isFinite(p?.p)&&p.p>=50&&p.p<=1000;}
+function unique(points){const m=new Map();for(const p of points){if(isGoodPoint(p))m.set(p.t,{t:p.t,p:p.p});}return [...m.values()].sort((a,b)=>a.t-b.t);}
+async function read(url,asJson=false){const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),asJson?4700:5200);try{const r=await fetch(url,{headers:HEADERS,signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);return asJson?r.json():r.text();}finally{clearTimeout(timeout);}}
+function pageDate(html){const plain=textify(html);if(!/Alphabet Classe C/i.test(plain))throw Error('Identità Alphabet assente');let m=plain.match(/Ultimo Contratto:\s*(\d{2})\/(\d{2})\/(\d{2,4})\s*(\d{1,2})[.:](\d{2})(?:[.:](\d{2}))?/i);return m?{d:m[1],m:m[2],y:m[3]}:null;}
+function parseTrades(html){const d=pageDate(html);if(!d)return [];
+ const plain=textify(html);const section=plain.split(/###?\s*Contratti|\bContratti\b\s+Numero Contratti\s*:/i).slice(-1)[0].split(/Cerca intraday per range temporale/i)[0];
+ const points=[];
+ // Format in rendered HTML: "Ora Prezzo Ultimo Contratto ... 15.16.54 254,55 +2,43 180 CT".
+ const re=/(?:^|\s)(\d{1,2})[.:](\d{2})[.:](\d{2})\s+([0-9]{2,4},[0-9]{2,5})\s+[+\-]?[0-9]+,[0-9]+\s+\d+\s+(?:CT|BoB|BOB|BID|ASK)\b/g;
+ let match;while((match=re.exec(section))){const t=localTime(d.d,d.m,d.y,match[1],match[2],match[3]),p=price(match[4]);if(isGoodPoint({t,p}))points.push({t,p});}
+ // Some rows omit the Tipo field. Parsing the explicit table cells avoids guessing from the price alone.
+ if(!points.length){const rows=String(html).match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)||[];for(const row of rows){const cells=[...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(m=>textify(m[1]));if(cells.length<2)continue;const t=cells[0].match(/^(\d{1,2})[.:](\d{2})[.:](\d{2})$/),p=cells[1].match(/^\d{2,4},\d{2,5}$/);if(!t||!p)continue;const at=localTime(d.d,d.m,d.y,t[1],t[2],t[3]),value=price(cells[1]);if(isGoodPoint({t:at,p:value}))points.push({t:at,p:value});}}
+ return unique(points);
 }
-function parseDaily(html){
- const raw=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ');
- if(!/Milano/i.test(raw)||!/Valuta\s+in\s+EUR/i.test(raw)||!/Alphabet\s+Inc\s+Class\s+C/i.test(raw))throw Error('Identità o valuta della pagina non verificata');
- const part=raw.split(/Cronologia Dati|Historical Data/i).pop();
- const pattern=/(\d{2})\.(\d{2})\.(20\d{2})\s+([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)/g;
- const points=[];let m;
- while((m=pattern.exec(part))){
-  const [_,dd,mm,yyyy,close,open,high,low]=m;
-  // Daily observations are conventionally placed at session end: the source supplies a date, not the execution time.
-  const t=Date.parse(`${yyyy}-${mm}-${dd}T17:30:00+01:00`),p=num(close),o=num(open),h=num(high),l=num(low);
-  if(valid({t,p})&&h>=Math.max(o,p)&&l<=Math.min(o,p))points.push({t,p,o,h,l,c:p,daily:true});
- }
- return points.sort((a,b)=>a.t-b.t).filter((p,i,arr)=>i===0||p.t!==arr[i-1].t);
+function parseReference(html){const plain=textify(html);if(!/Alphabet Classe C/i.test(plain)||!plain.includes(ISIN)||!/Global Equity Market/i.test(plain))return [];
+ const m=plain.match(/Prezzo di riferimento\s+([\d.,]+)\s*[-–]\s*(\d{2})\/(\d{2})\/(\d{2,4})/i);
+ return m?unique([{t:localTime(m[2],m[3],m[4],17,45),p:price(m[1])}]):[];
 }
-async function request(url,accept){
- const c=new AbortController(),timer=setTimeout(()=>c.abort(),7500);
- try{
-  const r=await fetch(url,{signal:c.signal,headers:{'Accept':accept,'Accept-Language':'it-IT,it;q=0.9','Referer':'https://it.investing.com/','User-Agent':'Mozilla/5.0 (compatible; Finholdra/1.0)'}});
-  if(!r.ok)throw Error('HTTP '+r.status);
-  return accept.includes('json')?await r.json():await r.text();
- }finally{clearTimeout(timer)}
+async function yahooDaily(){const failures=[];for(const host of ['query1.finance.yahoo.com','query2.finance.yahoo.com']){try{const data=await read('https://'+host+'/v8/finance/chart/1GOOG.MI?range=10d&interval=1d',true);const r=data?.chart?.result?.[0],quotes=r?.indicators?.quote?.[0]?.close;if(String(r?.meta?.symbol||'').toUpperCase()!=='1GOOG.MI'||String(r?.meta?.currency||'').toUpperCase()!=='EUR'||!Array.isArray(r?.timestamp)||!Array.isArray(quotes))throw Error('Identità/valuta/serie non valida');const points=unique(r.timestamp.map((t,i)=>({t:Number(t)*1000,p:Number(quotes[i])}))).filter(p=>p.t>Date.now()-10*86400000);if(points.length>=2)return points;throw Error('Storico troppo breve');}catch(e){failures.push(e.message)}}throw Error('Yahoo daily: '+failures.join('; ').slice(0,120));}
+async function intraday(){const errors=[];const pages=await Promise.allSettled([1,2,3,4,5,6].map(n=>read(CONTRACTS+n).then(parseTrades)));
+ let combined=[];for(const p of pages){if(p.status==='fulfilled')combined.push(...p.value);else errors.push(String(p.reason?.message||'errore'));}
+ combined=unique(combined).filter(p=>p.t>Date.now()-7*86400000);
+ if(combined.length<2)throw Error('Contratti Borsa insufficienti: '+errors.slice(0,2).join('; '));
+ // Only the most recently traded session; a 1G chart must not connect different trading days.
+ const latest=dayStamp(combined.at(-1).t);const current=combined.filter(p=>dayStamp(p.t)===latest);
+ if(current.length<2)throw Error('Ultima sessione con meno di due contratti');
+ return {points:current,source:'Borsa Italiana · contratti intraday GEM Milano',frequency:'intraday',session:latest};
+}
+async function weekly(){let daily=[];let source='';let errors=[];
+ try{daily=await yahooDaily();source='Yahoo Finance · chiusure 1GOOG.MI EUR';}catch(e){errors.push(e.message)}
+ // The previous reference is a dated market CLOSE, not an intraday bar.
+ try{const p=parseReference(await read(SHEET));daily=unique([...daily,...p]);if(p.length)source+=(source?' + ':'')+'Borsa Italiana · riferimento ufficiale';}catch(e){errors.push(e.message)}
+ // An observed most recent contract is *not* labeled as the session close.
+ try{const now=await intraday();if(now.points.length){const last=now.points.at(-1);daily=unique([...daily,{t:last.t,p:last.p}]);source+=(source?' + ':'')+'Borsa Italiana · ultima contrattazione';}}catch(e){errors.push(e.message)}
+ daily=daily.filter(p=>p.t>Date.now()-9*86400000);
+ if(daily.length<2)throw Error('Storico settimanale non disponibile: '+errors.join('; ').slice(0,150));
+ return {points:daily,source,frequency:'daily',session:dayStamp(daily.at(-1).t)};
 }
 exports.handler=async event=>{
  if(event.httpMethod&&event.httpMethod!=='GET')return {statusCode:405,headers:HEAD,body:JSON.stringify({error:'Metodo non consentito'})};
  const range=event.queryStringParameters?.range;
- if(range!=='1d'&&range!=='5d')return {statusCode:400,headers:HEAD,body:JSON.stringify({error:'Range non valido'})};
- const attempts=range==='1d'?[['P1D','PT1M'],['P1D','PT5M']]:[['P1W','PT15M'],['P1W','PT1H'],['P1W','P1D']];
- const errors=[];
- for(const [period,interval] of attempts){
-  try{
-   const url=`https://api.investing.com/api/financialdata/${PAIR}/historical/chart?period=${period}&interval=${interval}&pointscount=160`;
-   const data=await request(url,'application/json');const points=normalize(data);
-   const maxAge=range==='1d'?2*86400000:9*86400000;
-   const recent=points.filter(p=>p.t>Date.now()-maxAge);
-   if(recent.length>=2){return {statusCode:200,headers:HEAD,body:JSON.stringify({symbol:'1GOOG.MI',isin:'US02079K1079',currency:'EUR',points:recent,source:'Investing.com · Alphabet Classe C · Milano EUR',frequency:interval==='P1D'?'daily':'intraday',verifiedIdentity:'investing-milan-pair'})};}
-   throw Error('Serie mancante o non recente');
-  }catch(e){errors.push(String(e.message).slice(0,65));}
- }
- if(range==='5d'){
-  try{
-   const points=parseDaily(await request(PAGE,'text/html,application/xhtml+xml'));
-   const recent=points.filter(p=>p.t>Date.now()-9*86400000);
-   if(recent.length>=2)return {statusCode:200,headers:HEAD,body:JSON.stringify({symbol:'1GOOG.MI',isin:'US02079K1079',currency:'EUR',points:recent,source:'Investing.com · Alphabet Classe C · Milano EUR',frequency:'daily',verifiedIdentity:'investing-milan-page'})};
-   errors.push('Storico giornaliero insufficiente');
-  }catch(e){errors.push('Pagina Milano: '+String(e.message).slice(0,70));}
- }
- return {statusCode:503,headers:HEAD,body:JSON.stringify({error:'Storico Alphabet Milano non disponibile',detail:errors.slice(0,4).join(' · ')})};
+ if(range!=='1d'&&range!=='5d')return {statusCode:400,headers:HEAD,body:JSON.stringify({error:'Range errato'})};
+ try{const data=range==='1d'?await intraday():await weekly();return{statusCode:200,headers:HEAD,body:JSON.stringify({symbol:'1GOOG.MI',isin:ISIN,currency:'EUR',...data})};}
+ catch(e){return{statusCode:503,headers:HEAD,body:JSON.stringify({error:'Storico non verificabile',details:String(e.message||e).slice(0,300)})};}
 };

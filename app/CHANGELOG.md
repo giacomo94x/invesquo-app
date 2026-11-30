@@ -1,3 +1,9 @@
+## Beta 10.9.102
+- Alphabet 1G: prezzi dei singoli contratti su Borsa Italiana (Milano EUR) invece di endpoint Investing intraday non disponibile.
+- Alphabet 1S: chiusure Yahoo Milan verificate + riferimento Borsa Italiana datato e ultima contrattazione.
+- Il modulo quotazioni Alphabet funzionante resta byte-per-byte invariato.
+- Nessuna curva artificiale per intervalli con dati insufficienti.
+
 ## Beta 10.9.101
 - Alphabet Classe C Milano: recupero storico separato per 1G/1S tramite fonti specifiche Milano EUR, con fallback a rilevazioni verificate.
 - Quotazione corrente Alphabet funzionante lasciata invariata.
