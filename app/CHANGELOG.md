@@ -53,3 +53,10 @@ Beta 10.9.98 — Modulo Alphabet storico ripristinato dal commit 8b55bf4b (Inves
 ### Beta 10.9.100
 - Alphabet GEM 1G: interrogazione di due endpoint Yahoo per lo storico autentico in EUR; nessuna modifica al modulo quotazioni Investing/Borsa Italiana.
 - Se lo storico intraday non è disponibile non viene mostrata una falsa linea piatta.
+
+
+## Beta 10.9.104
+- Grafici 1G GEM: polling attivo ogni 20 secondi durante la visione della scheda e caricamento parziale dei contratti recenti. Latenza reale dipendente dalla fonte.
+- Nuovi endpoint dedicati GEM per quotazioni e storico, con controllo ISIN/ticker EUR.
+- Prezzi Alphabet invariati: la funzione originaria `alphabet.js` resta identica alla beta funzionante.
+- Nessuna modifica alle fonti di ETF, futures, BTP, giochi e temi.

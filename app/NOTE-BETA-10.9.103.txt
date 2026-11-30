@@ -1,0 +1,1 @@
+Beta 10.9.103 - Alphabet 1G: lettura fino a 14 pagine contratti Borsa Italiana e raccordo tratteggiato fino alla quotazione corrente solo nella stessa seduta. Il tratto indica mancanza di contratti osservati, non prezzi sintetici. Il modulo alphabet.js e le altre funzioni restano identici alla Beta 10.9.102.

@@ -1,7 +1,7 @@
 // Finholdra 10.9.102: authentic Milano GEM Alphabet Class C history.
 // Priority 1G: Borsa Italiana reported intraday contracts; 1S: EUR daily closes.
 'use strict';
-const HEAD={'Content-Type':'application/json; charset=utf-8','Cache-Control':'public,max-age=90,stale-while-revalidate=120'};
+const HEAD={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'};
 const ISIN='US02079K1079';
 const BASE='https://www.borsaitaliana.it';
 const CONTRACTS=BASE+'/borsa/azioni/global-equity-market/contratti.html?isin='+ISIN+'&lang=it&page=';
@@ -32,14 +32,14 @@ function parseReference(html){const plain=textify(html);if(!/Alphabet Classe C/i
  return m?unique([{t:localTime(m[2],m[3],m[4],17,45),p:price(m[1])}]):[];
 }
 async function yahooDaily(){const failures=[];for(const host of ['query1.finance.yahoo.com','query2.finance.yahoo.com']){try{const data=await read('https://'+host+'/v8/finance/chart/1GOOG.MI?range=10d&interval=1d',true);const r=data?.chart?.result?.[0],quotes=r?.indicators?.quote?.[0]?.close;if(String(r?.meta?.symbol||'').toUpperCase()!=='1GOOG.MI'||String(r?.meta?.currency||'').toUpperCase()!=='EUR'||!Array.isArray(r?.timestamp)||!Array.isArray(quotes))throw Error('Identità/valuta/serie non valida');const points=unique(r.timestamp.map((t,i)=>({t:Number(t)*1000,p:Number(quotes[i])}))).filter(p=>p.t>Date.now()-10*86400000);if(points.length>=2)return points;throw Error('Storico troppo breve');}catch(e){failures.push(e.message)}}throw Error('Yahoo daily: '+failures.join('; ').slice(0,120));}
-async function intraday(){const errors=[];const pages=await Promise.allSettled([1,2,3,4,5,6].map(n=>read(CONTRACTS+n).then(parseTrades)));
+async function intraday(recent=false){const errors=[];const pages=await Promise.allSettled(Array.from({length:recent?3:14},(_,i)=>i+1).map(n=>read(CONTRACTS+n).then(parseTrades)));
  let combined=[];for(const p of pages){if(p.status==='fulfilled')combined.push(...p.value);else errors.push(String(p.reason?.message||'errore'));}
  combined=unique(combined).filter(p=>p.t>Date.now()-7*86400000);
  if(combined.length<2)throw Error('Contratti Borsa insufficienti: '+errors.slice(0,2).join('; '));
  // Only the most recently traded session; a 1G chart must not connect different trading days.
  const latest=dayStamp(combined.at(-1).t);const current=combined.filter(p=>dayStamp(p.t)===latest);
  if(current.length<2)throw Error('Ultima sessione con meno di due contratti');
- return {points:current,source:'Borsa Italiana · contratti intraday GEM Milano',frequency:'intraday',session:latest};
+ return {points:current,source:'Borsa Italiana · contratti intraday GEM Milano',frequency:'intraday',session:latest,firstTradeAt:new Date(current[0].t).toISOString(),lastTradeAt:new Date(current.at(-1).t).toISOString(),samples:current.length,pagesChecked:recent?3:14};
 }
 async function weekly(){let daily=[];let source='';let errors=[];
  try{daily=await yahooDaily();source='Yahoo Finance · chiusure 1GOOG.MI EUR';}catch(e){errors.push(e.message)}
@@ -55,6 +55,6 @@ exports.handler=async event=>{
  if(event.httpMethod&&event.httpMethod!=='GET')return {statusCode:405,headers:HEAD,body:JSON.stringify({error:'Metodo non consentito'})};
  const range=event.queryStringParameters?.range;
  if(range!=='1d'&&range!=='5d')return {statusCode:400,headers:HEAD,body:JSON.stringify({error:'Range errato'})};
- try{const data=range==='1d'?await intraday():await weekly();return{statusCode:200,headers:HEAD,body:JSON.stringify({symbol:'1GOOG.MI',isin:ISIN,currency:'EUR',...data})};}
+ try{const data=range==='1d'?await intraday(event.queryStringParameters?.recent==='1'):await weekly();return{statusCode:200,headers:HEAD,body:JSON.stringify({symbol:'1GOOG.MI',isin:ISIN,currency:'EUR',...data})};}
  catch(e){return{statusCode:503,headers:HEAD,body:JSON.stringify({error:'Storico non verificabile',details:String(e.message||e).slice(0,300)})};}
 };
