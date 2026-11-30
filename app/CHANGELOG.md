@@ -1,3 +1,8 @@
+## Beta 10.9.101
+- Alphabet Classe C Milano: recupero storico separato per 1G/1S tramite fonti specifiche Milano EUR, con fallback a rilevazioni verificate.
+- Quotazione corrente Alphabet funzionante lasciata invariata.
+- Nessuna curva artificiale per sedute senza storico intraday.
+
 ## Beta 10.9.96 — stabilizzazione controllo funzioni
 - Allineato il nome del servizio dichiarato dall’endpoint health con il frontend.
 - Accettate entrambe le identificazioni note nel controllo dello stato, senza alterare la verifica di ok=true.
