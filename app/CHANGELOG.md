@@ -35,3 +35,5 @@
 - Distribuzione con cartella app/ e Netlify Functions senza cambi ai percorsi.
 
 Beta 10.9.97: Alphabet GEM 1GOOG.MI EUR — recupero da candele Yahoo verificate anche con metadata stale; fallback intraday 5m/15m; nessuna conversione USD e nessun dato sintetico.
+
+Beta 10.9.98 — Modulo Alphabet storico ripristinato dal commit 8b55bf4b (Investing.com Milano EUR → Borsa Italiana GEM; nessun fallback Yahoo). Nessun valore numerico preimpostato.

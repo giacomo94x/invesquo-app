@@ -1,37 +1,12 @@
-// Finholdra 10.9.97 — Alphabet Classe C, GEM Milano, EUR (1GOOG.MI).
-// Yahoo sometimes returns stale meta.regularMarketPrice/Time while actual chart
-// candles are newer. Use the newest verified real observation, never stale metadata.
-'use strict';
-const {ok,fail}=require('../lib/market-data');
-const SYMBOL='1GOOG.MI',ISIN='US02079K1079';
-async function chart(range,interval){
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6500);
- try{
-  const url='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(SYMBOL)+'?range='+range+'&interval='+interval+'&includePrePost=false';
-  const response=await fetch(url,{signal:controller.signal,headers:{'Accept':'application/json','User-Agent':'Mozilla/5.0 (compatible; Finholdra/1.0)'}});
-  if(!response.ok)throw Error('Yahoo HTTP '+response.status);
-  const d=await response.json(),r=d?.chart?.result?.[0],m=r?.meta;
-  if(!m||String(m.symbol||'').toUpperCase()!==SYMBOL||String(m.currency||'').toUpperCase()!=='EUR')throw Error('Identità GEM Milano / EUR non verificata');
-  const dates=r.timestamp||[],quotes=r.indicators?.quote?.[0]?.close||[];
-  const records=dates.map((t,i)=>({t:Number(t),price:Number(quotes[i])})).filter(x=>Number.isFinite(x.t)&&x.t>0&&Number.isFinite(x.price)&&x.price>0&&x.t*1000<=Date.now()+3600000);
-  records.sort((a,b)=>a.t-b.t);
-  // The Yahoo daily candle timestamp may mark the market opening, not its close.
-  const latest=records.at(-1),metaPrice=Number(m.regularMarketPrice),metaTime=Number(m.regularMarketTime);
-  const metaValid=Number.isFinite(metaTime)&&metaTime>0&&Number.isFinite(metaPrice)&&metaPrice>0&&metaTime*1000<=Date.now()+3600000;
-  const observation=latest&&(!metaValid||latest.t>=metaTime-3600)?{...latest,kind:'candela'}:metaValid?{t:metaTime,price:metaPrice,kind:'quotazione'}:latest?{...latest,kind:'candela'}:null;
-  if(!observation||Date.now()-observation.t*1000>7*86400000)throw Error('Nessuna quotazione verificabile negli ultimi 7 giorni');
-  return {...observation,records:records.length,range,interval};
- }finally{clearTimeout(timeout)}
-}
-exports.handler=async event=>{
- if(event.httpMethod&&event.httpMethod!=='GET')return fail('Metodo non consentito',405);
- const errors=[];
- for(const [range,interval] of [['1d','5m'],['5d','15m'],['5d','1d'],['1mo','1d']]){
-  try{
-   const q=await chart(range,interval);
-   return ok({symbol:'1GOOG',isin:ISIN,price:q.price,asOf:new Date(q.t*1000).toISOString(),currency:'EUR',delayed:true,
-    source:'Yahoo Finance · Alphabet Classe C · GEM Milano · '+(q.kind==='candela'?'ultima candela disponibile':'ultima quotazione')});
-  }catch(e){errors.push(String(e.message||e).slice(0,90))}
- }
- return fail('Alphabet Milano non disponibile: '+errors.join(' | ').slice(0,240));
-};
+// Server-side quote adapter for Alphabet Class C on Milan GEM (ISIN US02079K1079).
+// Netlify Functions require a Git-based deploy or Netlify CLI; drag-and-drop static hosting is not sufficient.
+const INVESTING='https://it.investing.com/equities/google-inc-c?cid=1122334';
+const BORSA='https://www.borsaitaliana.it/borsa/azioni/scheda/US02079K1079-BGEM.html';
+function plain(html){return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim()}
+function num(s){return Number(s.replace(/\./g,'').replace(',','.'))}
+function dateOf(raw){const m=raw.match(/(\d{2})\/(\d{2})\/(\d{2,4})\s*(?:-|·)?\s*(\d{1,2})[.:](\d{2})(?:[.:](\d{2}))?/);if(!m)return null;let y=Number(m[3]);if(y<100)y+=2000;const d=new Date(y,Number(m[2])-1,Number(m[1]),Number(m[4]),Number(m[5]),Number(m[6]||0));return isNaN(d.getTime())?null:d}
+function fresh(d){return d&&d.getTime()<Date.now()+3600000&&Date.now()-d.getTime()<5*86400000}
+function parseBorsa(html){const t=plain(html);if(!/Alphabet Classe C/i.test(t)||!/US02079K1079/.test(t)||!/Global Equity Market/i.test(t))throw Error('Identità titolo non confermata');const m=t.match(/Alphabet Classe C\s+([\d.,]+)\s*[+-]?[\d.,]+%/i);const tm=t.match(/Ultimo Contratto:\s*(\d{2}\/\d{2}\/\d{2,4}\s*[·-]?\s*\d{1,2}[.:]\d{2}(?:[.:]\d{2})?)/i);if(!m||!tm)throw Error('Prezzo o timestamp Borsa assente');const p=num(m[1]);const d=dateOf(tm[1]);if(!(p>80&&p<1000)||!fresh(d))throw Error('Prezzo o data Borsa non valido');return{price:p,asOf:d.toISOString(),source:'Borsa Italiana · GEM Milano',currency:'EUR',symbol:'1GOOG',isin:'US02079K1079',delayed:true}}
+function parseInvesting(html){const t=plain(html);const head=t.slice(0,12000);if(!/Alphabet Inc Class C/i.test(head)||!/Milano/i.test(head)||!/Valuta in EUR/i.test(head))throw Error('Pagina Investing Milano EUR non identificata');const i=head.indexOf('Valuta in EUR');const segment=head.slice(i+13,i+900);const m=segment.match(/\b(\d{2,4}[,.]\d{2,4})\b/);if(!m)throw Error('Prezzo Investing non trovato');const p=num(m[1]);const dt=segment.match(/Dati in tempo reale\s*[·\s]*([0-2]?\d:[0-5]\d(?::[0-5]\d)?)/i);if(!(p>80&&p<1000)||!dt)throw Error('Prezzo Investing non confermato');const [hh,mm,ss]=dt[1].split(':').map(Number);const d=new Date();d.setHours(hh,mm,ss||0,0);if(d.getTime()>Date.now()+3600000)d.setDate(d.getDate()-1);if(!fresh(d))throw Error('Investing stale');return{price:p,asOf:d.toISOString(),source:'Investing.com · Milano EUR',currency:'EUR',symbol:'1GOOG',isin:'US02079K1079',delayed:false}}
+async function retrieve(url,parse){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),7000);try{const r=await fetch(url,{signal:ctrl.signal,headers:{'User-Agent':'Mozilla/5.0 (compatible; PortfolioDashboard/1.0)','Accept':'text/html,application/xhtml+xml','Accept-Language':'it-IT,it;q=0.9'}});if(!r.ok)throw Error('HTTP '+r.status);return parse(await r.text())}finally{clearTimeout(timer)}}
+exports.handler=async()=>{const errors=[];for(const [name,url,parser] of [['Investing',INVESTING,parseInvesting],['Borsa Italiana',BORSA,parseBorsa]]){try{const data=await retrieve(url,parser);return{statusCode:200,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'},body:JSON.stringify(data)}}catch(e){errors.push(name+': '+e.message)}}return{statusCode:503,headers:{'Content-Type':'application/json','Cache-Control':'no-store'},body:JSON.stringify({error:'Prezzo non verificabile',details:errors})}};
