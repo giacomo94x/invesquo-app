@@ -44,22 +44,39 @@ exports.handler = async event => {
     : isAlphabet&&range==='1d'
     ? [
         base+'?range=1d&interval=5m&includePrePost=false',
+        base.replace('query1.finance.yahoo.com','query2.finance.yahoo.com')+'?range=1d&interval=5m&includePrePost=false',
         base+'?range=5d&interval=5m&includePrePost=false',
-        base+'?range=5d&interval=15m&includePrePost=false'
+        base.replace('query1.finance.yahoo.com','query2.finance.yahoo.com')+'?range=5d&interval=5m&includePrePost=false',
+        base+'?range=5d&interval=15m&includePrePost=false',
+        base.replace('query1.finance.yahoo.com','query2.finance.yahoo.com')+'?range=5d&interval=15m&includePrePost=false'
       ]
     : [base+'?range='+baseRange+'&interval='+baseInterval+'&includePrePost='+(isFuture?'true':'false')];
+  if(isAlphabet&&range==='1d'){
+    // Daily chart must contain REAL intraday bars from the correct Milan listing.
+    // Query Yahoo's two chart hosts with short bounded timeouts. Never substitute
+    // NASDAQ GOOG, USD conversion or a repeated last quote for an intraday graph.
+    const outcomes=await Promise.allSettled(urls.map(url=>fetchYahoo(url,symbol,currency,4400)));
+    const good=outcomes.filter(x=>x.status==='fulfilled').map(x=>x.value).filter(data=>{
+      const r=data.chart.result[0],q=r.indicators.quote[0];
+      return (r.timestamp||[]).filter((t,i)=>Number.isFinite(Number(t))&&q.close?.[i]!=null&&Number(q.close[i])>0).length>=2;
+    });
+    if(good.length){
+      // Prefer the feed with the newest actual bar; if equal, the fuller series.
+      good.sort((a,b)=>{
+        const last=d=>Math.max(...d.chart.result[0].timestamp.filter(x=>Number.isFinite(Number(x))));
+        return last(b)-last(a)||b.chart.result[0].timestamp.length-a.chart.result[0].timestamp.length;
+      });
+      return {statusCode:200,headers,body:JSON.stringify(good[0])};
+    }
+    const errors=outcomes.filter(x=>x.status==='rejected').map(x=>String(x.reason?.message||x.reason).slice(0,65));
+    return {statusCode:502,headers,body:JSON.stringify({error:'Storico intraday GEM non disponibile',detail:errors.slice(0,3).join(' · ').slice(0,220),symbol,currency})};
+  }
   const errors=[];
   for(const [idx,url] of urls.entries()){
     try{
       const data=await fetchYahoo(url,symbol,currency,idx===0?4200:5200);
-      if(isAlphabet&&range==='1d'){
-        const r=data.chart.result[0],valid=(r.timestamp||[]).filter((t,i)=>Number.isFinite(Number(t))&&Number(r.indicators.quote[0].close[i])>0);
-        if(valid.length<2)throw Error('Solo '+valid.length+' rilevazioni intraday disponibili');
-      }
       return {statusCode:200,headers,body:JSON.stringify(data)};
-    }catch(e){
-      errors.push(String(e.message||'errore').slice(0,80));
-    }
+    }catch(e){errors.push(String(e.message||'errore').slice(0,80));}
   }
   return {statusCode:502,headers,body:JSON.stringify({error:'Fonte storica indisponibile',detail:errors.join(' · ').slice(0,220)})};
 };

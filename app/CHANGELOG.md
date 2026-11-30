@@ -37,3 +37,8 @@
 Beta 10.9.97: Alphabet GEM 1GOOG.MI EUR — recupero da candele Yahoo verificate anche con metadata stale; fallback intraday 5m/15m; nessuna conversione USD e nessun dato sintetico.
 
 Beta 10.9.98 — Modulo Alphabet storico ripristinato dal commit 8b55bf4b (Investing.com Milano EUR → Borsa Italiana GEM; nessun fallback Yahoo). Nessun valore numerico preimpostato.
+
+
+### Beta 10.9.100
+- Alphabet GEM 1G: interrogazione di due endpoint Yahoo per lo storico autentico in EUR; nessuna modifica al modulo quotazioni Investing/Borsa Italiana.
+- Se lo storico intraday non è disponibile non viene mostrata una falsa linea piatta.
