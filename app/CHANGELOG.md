@@ -33,3 +33,5 @@
 - Integrate le correzioni a quotazioni Alphabet e BTP dalla patch piu recente.
 - Grafico Patrimonio e valore con sfondo legato alla palette effettiva, inclusa tinta dinamica.
 - Distribuzione con cartella app/ e Netlify Functions senza cambi ai percorsi.
+
+Beta 10.9.97: Alphabet GEM 1GOOG.MI EUR — recupero da candele Yahoo verificate anche con metadata stale; fallback intraday 5m/15m; nessuna conversione USD e nessun dato sintetico.

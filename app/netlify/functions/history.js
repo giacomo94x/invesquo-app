@@ -34,17 +34,28 @@ exports.handler = async event => {
   const isFuture=/=F$/i.test(symbol);
   const [baseRange,baseInterval]=RANGES[range];
   const base='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(symbol);
+  const isAlphabet=String(symbol).toUpperCase()==='1GOOG.MI'&&currency==='EUR';
   const urls=isFuture&&range==='1d'
     ? [
         base+'?range=1d&interval=1m&includePrePost=true',
         base+'?range=2d&interval=1m&includePrePost=true',
         base+'?range=5d&interval=5m&includePrePost=true'
       ]
+    : isAlphabet&&range==='1d'
+    ? [
+        base+'?range=1d&interval=5m&includePrePost=false',
+        base+'?range=5d&interval=5m&includePrePost=false',
+        base+'?range=5d&interval=15m&includePrePost=false'
+      ]
     : [base+'?range='+baseRange+'&interval='+baseInterval+'&includePrePost='+(isFuture?'true':'false')];
   const errors=[];
   for(const [idx,url] of urls.entries()){
     try{
       const data=await fetchYahoo(url,symbol,currency,idx===0?4200:5200);
+      if(isAlphabet&&range==='1d'){
+        const r=data.chart.result[0],valid=(r.timestamp||[]).filter((t,i)=>Number.isFinite(Number(t))&&Number(r.indicators.quote[0].close[i])>0);
+        if(valid.length<2)throw Error('Solo '+valid.length+' rilevazioni intraday disponibili');
+      }
       return {statusCode:200,headers,body:JSON.stringify(data)};
     }catch(e){
       errors.push(String(e.message||'errore').slice(0,80));

@@ -5199,12 +5199,13 @@ async function fetchDetailHistory(a,range){
     // Futures trade on extended and holiday schedules. For 1G use the last
     // available *actual* candle as the reference if Yahoo has not published
     // anything during the last 25 hours. Never fabricate or shift timestamps.
-    const latestCandle=isFutureDay&&data.points.length?data.points[data.points.length-1].t:null;
-    const staleFutures=isFutureDay&&latestCandle<Date.now()-25*3600000;
-    const cutoff=range==='1d'?(staleFutures?latestCandle-25*3600000:Date.now()-25*3600000):range==='5d'?Date.now()-7*86400000:null;
+    const isAlphabetDay=range==='1d'&&String(a.symbol||'').toUpperCase()==='1GOOG.MI';
+    const latestCandle=(isFutureDay||isAlphabetDay)&&data.points.length?data.points[data.points.length-1].t:null;
+    const staleSession=(isFutureDay||isAlphabetDay)&&latestCandle<Date.now()-25*3600000;
+    const cutoff=range==='1d'?(staleSession?latestCandle-25*3600000:Date.now()-25*3600000):range==='5d'?Date.now()-7*86400000:null;
     if(cutoff!==null)data.points=data.points.filter(p=>p.t>=cutoff);
     if(!data.points.length)throw Error('Nessuna rilevazione nel periodo richiesto');
-    if(staleFutures){data.staleSession=true;data.source+=' · ultima sessione disponibile ('+new Date(latestCandle).toLocaleDateString('it-IT')+')';}
+    if(staleSession){data.staleSession=true;data.source+=' · ultima sessione disponibile ('+new Date(latestCandle).toLocaleDateString('it-IT')+')';}
     data.source+=' · '+(source==='server'?'server':'web');return data;
    }catch(e){failures.push(source+': '+(e.message||'errore'));throw e}
   };
@@ -5569,6 +5570,7 @@ async function loadAssetDetail(){
  try{
   let data=await fetchDetailHistory(a,range);if(request!==assetDetailRequest)return;
   let pts=data.points;
+  const isAlphabetMilan=String(a.symbol||'').toUpperCase()==='1GOOG.MI'&&currencyOf(a)==='EUR';
   const isFutureOneDay=range==='1d'&&((a.cat==='Futures')||/=F$/i.test(String(a.symbol||'')));
   if(isFutureOneDay&&pts.length<2){
    try{
@@ -5580,10 +5582,34 @@ async function loadAssetDetail(){
    }catch(_){/* keep verified intraday points already available */}
   }
   if(!pts.length){detailEmpty('Nessuna quotazione disponibile in questo periodo.');$('assetDetailSource').textContent=data.source;return}
+  if(isAlphabetMilan&&range==='1d'&&pts.length<2){
+   try{
+    const expanded=await fetchDetailHistory(a,'5d');if(request!==assetDetailRequest)return;
+    const mostRecent=expanded.points.at(-1),day=new Date(mostRecent.t).toLocaleDateString('en-CA',{timeZone:'Europe/Rome'});
+    const lastSession=expanded.points.filter(p=>new Date(p.t).toLocaleDateString('en-CA',{timeZone:'Europe/Rome'})===day);
+    if(lastSession.length>=2){pts=lastSession;data={...expanded,points:pts,source:expanded.source+' · ultima seduta disponibile '+day};}
+   }catch(_){}
+  }
   detailBaseSeries={points:pts,previousClose:data.previousClose,source:data.source};
   plotAssetDetail(pts,a,{previousClose:data.previousClose});if(['1mo','3mo','6mo','1y','max'].includes(range))void refreshDetailRecentHistory(request);else void updateDetailLiveQuote(request);
   $('assetDetailSource').textContent=data.source+' · '+currencyOf(a)+' · '+detailMarketLabel(a);if(data.alternativeRange)$('assetDetailNote').textContent='I dati intraday non sono disponibili per questo titolo: viene mostrato lo storico reale di 1 mese. Tocca la curva per data e prezzo. Il prezzo del portafoglio resta indipendente.';
  }catch(e){if(request!==assetDetailRequest)return;
+  // For Alphabet Milan, prefer a REAL previous intraday session over a lone
+  // saved/live price point. Never join daily closes into fake intraday candles.
+  if(range==='1d'&&String(a.symbol||'').toUpperCase()==='1GOOG.MI'){
+   try{
+    const historic=await fetchDetailHistory(a,'5d');if(request!==assetDetailRequest)return;
+    const latest=historic.points.at(-1),date=new Date(latest.t).toLocaleDateString('en-CA',{timeZone:'Europe/Rome'});
+    const session=historic.points.filter(p=>new Date(p.t).toLocaleDateString('en-CA',{timeZone:'Europe/Rome'})===date);
+    if(session.length>=2){
+     detailBaseSeries={points:session,previousClose:fh1069PriorClose(a,historic.points,historic.previousClose),source:historic.source};
+     plotAssetDetail(session,a,{previousClose:detailBaseSeries.previousClose});
+     $('assetDetailSource').textContent=historic.source+' · ultima seduta intraday disponibile '+date;
+     $('assetDetailNote').textContent='GEM Milano: la seduta corrente non è stata restituita. Sono mostrate solo quotazioni reali dell’ultima seduta ('+date+').';
+     return;
+    }
+   }catch(_){}
+  }
   // Intraday can be unavailable on Yahoo GEM. Show a verified, timestamped quote as
   // ONE observed point (never a fake line); additional observations accumulate.
   if(range==='1d'||range==='5d'){
@@ -6797,7 +6823,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // v7.6: Server LED reflects only Netlify Functions reachability, not market-data health.
-const FINHOLDRA_VERSION_FALLBACK='Beta 10.9.96';
+const FINHOLDRA_VERSION_FALLBACK='Beta 10.9.97';
 async function updateFinholdraVersion(){
  const versionLabel=document.getElementById('appBuildVersion');
  if(!versionLabel)return;
