@@ -1,3 +1,9 @@
+## Beta 10.9.96 — stabilizzazione controllo funzioni
+- Allineato il nome del servizio dichiarato dall’endpoint health con il frontend.
+- Accettate entrambe le identificazioni note nel controllo dello stato, senza alterare la verifica di ok=true.
+- Aggiornati version.json, package.json e versione di riserva mostrata nell’interfaccia.
+- Percorsi Netlify e altre funzioni invariati.
+
 ## Beta 10.9.95
 - Ripristinata esclusivamente la funzione Alphabet Milano dalla Beta 10.9.92: 1GOOG.MI, EUR, classe C, senza cambi di ticker o conversioni in USD.
 - Nessun cambiamento alle altre funzioni, ai futures, al tema o alla struttura Netlify.

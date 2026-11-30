@@ -6797,7 +6797,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // v7.6: Server LED reflects only Netlify Functions reachability, not market-data health.
-const FINHOLDRA_VERSION_FALLBACK='Beta 10.9.79';
+const FINHOLDRA_VERSION_FALLBACK='Beta 10.9.96';
 async function updateFinholdraVersion(){
  const versionLabel=document.getElementById('appBuildVersion');
  if(!versionLabel)return;
@@ -6823,7 +6823,7 @@ async function invesquoCheckServer(){
   const response=await fetch('/.netlify/functions/health?ts='+Date.now(),{cache:'no-store',headers:{'Accept':'application/json'},signal:controller.signal});
   if(!response.ok)throw Object.assign(Error('HTTP '+response.status),{httpStatus:response.status});
   const data=await response.json();
-  if(data?.service!=='invesquo-netlify-functions'||data?.ok!==true)throw Error('Risposta inattesa');
+  if(!['invesquo-netlify-functions','finholdra-netlify-functions'].includes(data?.service)||data?.ok!==true)throw Error('Risposta inattesa');
   if(token!==invesquoHealthToken)return;
   led.className='server-led online';status.textContent='Operativo';detail.textContent='Funzioni Netlify raggiungibili · '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
  }catch(err){if(token!==invesquoHealthToken)return;led.className='server-led '+(err.httpStatus===401||err.httpStatus===403?'checking':'offline');status.textContent=err.httpStatus===401||err.httpStatus===403?'Funzioni limitate':'Funzioni non verificate';detail.textContent=err.httpStatus===401||err.httpStatus===403?'HTTP '+err.httpStatus+': accesso alla funzione di controllo limitato; le quotazioni possono funzionare.':err.name==='AbortError'?'Controllo scaduto; i dati locali restano disponibili.':String(err.message||'Errore di collegamento').slice(0,85);}
