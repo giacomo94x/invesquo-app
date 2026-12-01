@@ -1,3 +1,4 @@
+Beta 10.9.113: fix 1M+ e MAX, Mastro riallineato a Mira/Nexus, test 3 decimali rimosso, contatori store corretti.
 Beta 10.9.112: Finn bubble PC a destra; Radar ETF in parallelo; Nexus analisi tecniche.
 ## Beta 10.9.102
 - Alphabet 1G: prezzi dei singoli contratti su Borsa Italiana (Milano EUR) invece di endpoint Investing intraday non disponibile.
