@@ -234,3 +234,6 @@ body.fh-home-active{--fh-home-chart-surface:var(--fh-theme-chart-surface,var(--p
 body.fh-home-active{--fh-home-chart-surface:color-mix(in srgb,var(--panel) 72%,var(--bg) 28%)!important;--fh-home-chart-border:var(--border)!important}
 body.fh-home-active #fhHomeCapitalCard .fh115-plot{background:var(--fh-home-chart-surface)!important;border-color:var(--fh-home-chart-border)!important}
 body.fh-home-active #fh115Fullscreen .fh115-modal-plot{background:var(--fh-home-chart-surface)!important;border-color:var(--fh-home-chart-border)!important}
+
+/* Beta 10.9.110: fullscreen wealth-chart pan arrows match the investment chart. */
+#fh115Fullscreen .fh115-zoom button:disabled{opacity:.38!important;cursor:not-allowed!important;}

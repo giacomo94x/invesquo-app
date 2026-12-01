@@ -1,0 +1,1 @@
+Finholdra Beta 10.9.112 completa. Mastro in fondo a Investimenti, ritratto seconda bozza, animazioni, nuovi costumi e gadget e backup guardaroba esplicito. Pubblicare app/ e netlify.toml su beta.\n

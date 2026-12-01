@@ -1,6 +1,6 @@
-(()=>{'use strict';const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const configs={IT:{name:'Italia',suffix:'_it',currency:'EUR',home:'https://it.finance.yahoo.com/research-hub/screener/most_actives_it/',news:'Borsa italiana azioni'},US:{name:'USA',suffix:'',currency:'USD',home:'https://finance.yahoo.com/research-hub/screener/most_actives/',news:'Wall Street azioni'},ETF:{name:'ETF · Milano',suffix:'_it',currency:'EUR',home:'https://www.borsaitaliana.it/borsa/etf/scambi-rt.html',news:'ETF Borsa Italiana'}};let region='IT',mode='volume',rows=[],failed=false,req=0,newsReq=0,last='',cache={};try{cache=JSON.parse(localStorage.getItem('fh_market_radar_cache_v1'))||{}}catch{}const num=n=>typeof n==='number'&&Number.isFinite(n)?n:null;const compact=n=>num(n)===null?'—':new Intl.NumberFormat('it-IT',{notation:'compact',maximumFractionDigits:2}).format(n);const money=(n,c)=>num(n)===null?'—':new Intl.NumberFormat('it-IT',{style:'currency',currency:c,maximumFractionDigits:2}).format(n);const validUrl=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch{return ''}};const time=n=>num(n)?new Date(n*1000).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Orario non disponibile';const endpoints=u=>[u,u.replace('query1.finance.yahoo.com','query2.finance.yahoo.com'),'https://api.allorigins.win/raw?url='+encodeURIComponent(u),'https://corsproxy.io/?url='+encodeURIComponent(u),'https://proxy.cors.dev/'+u];async function read(u,parse){for(const url of endpoints(u)){const c=new AbortController(),t=setTimeout(()=>c.abort(),4500);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)continue;const data=parse(await r.text());if(data&&data.length)return data}catch{}finally{clearTimeout(t)}}return []}function normalize(q,r){const c=configs[r];if(!q||typeof q.symbol!=='string'||q.currency!==c.currency||q.quoteType&&q.quoteType!==(r==='ETF'?'ETF':'EQUITY'))return null;const sym=q.symbol.toUpperCase();if((r==='IT'||r==='ETF')&&!sym.endsWith('.MI')||r==='US'&&sym.includes('.'))return null;const price=num(q.regularMarketPrice),volume=num(q.regularMarketVolume),pct=num(q.regularMarketChangePercent);if(price===null||price<=0)return null;return {symbol:sym,name:String(q.shortName||q.longName||sym),currency:c.currency,price,volume:volume!==null&&volume>=0?volume:null,pct,time:num(q.regularMarketTime)}}async function screen(r,k){const u='https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved?count=25&scrIds='+encodeURIComponent(k+configs[r].suffix)+'&lang=en-US&region='+r;return read(u,t=>{const x=JSON.parse(t)?.finance?.result?.[0]?.quotes;if(!Array.isArray(x))return [];return x.map(q=>normalize(q,r)).filter(Boolean)})}const watch={US:'NVDA TSLA AAPL AMD AMZN MSFT META GOOGL GOOG PLTR F INTC SOFI BAC SNAP UBER MU AVGO ORCL NFLX JPM WMT XOM'.split(' '),ETF:'VWCE SWDA EUNL CSSPX CSPX VUAA SPY5 SXR8 EIMI IEMA XDEV RBOT XEON C3M CSH2 AGGH VAGF EUNA IUSN WSML MEUD IMEU XDEQ IWDA SMEA XDEM XESC IWMO EMIM IGLA EIMU WGLD SGLD'.split(' ').map(x=>x+'.MI')};
+(()=>{'use strict';const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const configs={IT:{name:'Italia',suffix:'_it',currency:'EUR',home:'https://it.finance.yahoo.com/research-hub/screener/most_actives_it/',news:'Borsa italiana azioni'},US:{name:'USA',suffix:'',currency:'USD',home:'https://finance.yahoo.com/research-hub/screener/most_actives/',news:'Wall Street azioni'},ETF:{name:'ETF · Milano',suffix:'_it',currency:'EUR',home:'https://www.borsaitaliana.it/borsa/etf/scambi-rt.html',news:'ETF Borsa Italiana'}};let region='IT',mode='volume',rows=[],failed=false,req=0,newsReq=0,last='',cache={};try{cache=JSON.parse(localStorage.getItem('fh_market_radar_cache_v1'))||{}}catch{}const num=n=>typeof n==='number'&&Number.isFinite(n)?n:null;const compact=n=>num(n)===null?'—':new Intl.NumberFormat('it-IT',{notation:'compact',maximumFractionDigits:2}).format(n);const money=(n,c)=>num(n)===null?'—':new Intl.NumberFormat('it-IT',{style:'currency',currency:c,maximumFractionDigits:2}).format(n);const validUrl=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch{return ''}};const time=n=>num(n)?new Date(n*1000).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Orario non disponibile';const endpoints=u=>[u,u.replace('query1.finance.yahoo.com','query2.finance.yahoo.com'),'https://api.allorigins.win/raw?url='+encodeURIComponent(u),'https://corsproxy.io/?url='+encodeURIComponent(u),'https://proxy.cors.dev/'+u];async function read(u,parse){for(const url of endpoints(u)){const c=new AbortController(),t=setTimeout(()=>c.abort(),2500);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)continue;const data=parse(await r.text());if(data&&data.length)return data}catch{}finally{clearTimeout(t)}}return []}function normalize(q,r){const c=configs[r];if(!q||typeof q.symbol!=='string'||q.currency!==c.currency||q.quoteType&&q.quoteType!==(r==='ETF'?'ETF':'EQUITY'))return null;const sym=q.symbol.toUpperCase();if((r==='IT'||r==='ETF')&&!sym.endsWith('.MI')||r==='US'&&sym.includes('.'))return null;const price=num(q.regularMarketPrice),volume=num(q.regularMarketVolume),pct=num(q.regularMarketChangePercent);if(price===null||price<=0)return null;return {symbol:sym,name:String(q.shortName||q.longName||sym),currency:c.currency,price,volume:volume!==null&&volume>=0?volume:null,pct,time:num(q.regularMarketTime)}}async function screen(r,k){const u='https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved?count=25&scrIds='+encodeURIComponent(k+configs[r].suffix)+'&lang=en-US&region='+r;return read(u,t=>{const x=JSON.parse(t)?.finance?.result?.[0]?.quotes;if(!Array.isArray(x))return [];return x.map(q=>normalize(q,r)).filter(Boolean)})}const watch={US:'NVDA TSLA AAPL AMD AMZN MSFT META GOOGL GOOG PLTR F INTC SOFI BAC SNAP UBER MU AVGO ORCL NFLX JPM WMT XOM'.split(' '),ETF:'VWCE SWDA EUNL CSSPX CSPX VUAA SPY5 SXR8 EIMI IEMA XDEV RBOT XEON C3M CSH2 AGGH VAGF EUNA IUSN WSML MEUD IMEU XDEQ IWDA SMEA XDEM XESC IWMO EMIM IGLA EIMU WGLD SGLD'.split(' ').map(x=>x+'.MI')};
 async function chartQuote(sym,r){const u='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(sym)+'?range=5d&interval=1d';const result=await read(u,t=>{const x=JSON.parse(t)?.chart?.result?.[0],m=x?.meta;if(!m||String(m.symbol).toUpperCase()!==sym||m.currency!==configs[r].currency||(m.instrumentType&&r!=='ETF'&&m.instrumentType!=='EQUITY'))return [];const q=x.indicators?.quote?.[0],ts=x.timestamp||[];const a=ts.map((z,i)=>({t:z,p:q?.close?.[i],v:q?.volume?.[i]})).filter(z=>Number.isFinite(z.p)&&z.p>0&&Number.isFinite(z.t));if(!a.length)return [];const last=a.at(-1),prev=a.at(-2),price=num(m.regularMarketPrice)||last.p;if(Date.now()/1000-last.t>8*86400)return [];const row=normalize({symbol:sym,currency:m.currency,quoteType:r==='ETF'?'ETF':m.instrumentType,shortName:m.shortName||m.longName||sym,regularMarketPrice:price,regularMarketVolume:num(m.regularMarketVolume)??num(last.v),regularMarketChangePercent:prev?(price/prev.p-1)*100:null,regularMarketTime:num(m.regularMarketTime)||last.t},r);return row?[row]:[]});return result[0]||null;}
-async function sampleQuotes(r,id,existing=[]){const present=new Set(existing.map(x=>x.symbol)),queue=[...(watch[r]||[])].filter(x=>!present.has(x)),out=[];await Promise.all(Array.from({length:8},async()=>{while(queue.length&&id===req){const q=await chartQuote(queue.shift(),r);if(q&&!present.has(q.symbol)){present.add(q.symbol);out.push(q);if(id===req){rows=[...existing,...out];render();$('mrStatus').textContent='ETF · '+rows.length+' quotazioni verificate, aggiornamento in corso…';}}}}));return out;}
+async function sampleQuotes(r,id,existing=[]){const present=new Set(existing.map(x=>x.symbol)),queue=[...(watch[r]||[])].filter(x=>!present.has(x)),out=[];await Promise.all(Array.from({length:12},async()=>{while(queue.length&&id===req){const q=await chartQuote(queue.shift(),r);if(q&&!present.has(q.symbol)){present.add(q.symbol);out.push(q);if(id===req){rows=[...existing,...out];render();$('mrStatus').textContent='ETF · '+rows.length+' quotazioni verificate, aggiornamento in corso…';}}}}));return out;}
 async function tvScan(r){
  const market=r==='US'?'america':'italy',columns=['name','description','close','volume','change','currency','type','exchange'];
  const filters=[{left:'type',operation:'equal',right:r==='ETF'?'fund':'stock'}];
@@ -22,13 +22,29 @@ async function refresh(force=false){
   $('mrStatus').textContent=(old.source||'Mercati')+' · '+(old.sample?'selezione monitorata · ':'')+'dati salvati alle '+new Date(old.at).toLocaleTimeString('it-IT');return;
  }
  $('mrStatus').textContent='🔎 Finn sta recuperando quotazioni e classifiche verificate…';
- const [results,tv,official]=await Promise.all([
+ // ETF quick start: candidate quotes begin immediately, without awaiting official site or screeners.
+ // Progressive rendering lets the user see each confirmed additional ETF as it arrives.
+ const quickETF=r==='ETF'?sampleQuotes(r,id,rows):null;
+ if(r==='ETF'){
+  // Server-side batch bypasses browser CORS; never show unverifiable prices.
+  fetch('/.netlify/functions/radar-etf-quotes',{cache:'no-store'}).then(x=>x.ok?x.json():null).then(data=>{
+   if(id!==req||!Array.isArray(data?.rows))return;
+   const bySymbol=new Map(rows.map(q=>[q.symbol,q]));
+   for(const q of data.rows){const item=normalize(q,'ETF');if(item)bySymbol.set(item.symbol,item);}
+   rows=[...bySymbol.values()];render();
+   if(rows.length){cache.ETF={rows,at:Date.now(),sample:true,source:'Yahoo Finance · selezione ETF Milano'};
+    try{localStorage.setItem('fh_market_radar_cache_v1',JSON.stringify(cache));}catch(_){}
+    $('mrStatus').textContent='ETF Milano · '+rows.length+' strumenti verificati · selezione monitorata';}
+  }).catch(()=>{});
+ }
+ const officialJob=r==='ETF'?borsaETF():Promise.resolve([]);
+ const [results,tv]=await Promise.all([
   r==='ETF'?Promise.resolve([]):Promise.all(['most_actives','day_gainers','day_losers'].map(k=>screen(r,k))),
-  r==='IT'?Promise.resolve([]):tvScan(r),
-  r==='ETF'?borsaETF():Promise.resolve([])
+  r==='IT'?Promise.resolve([]):tvScan(r)
  ]);
  if(id!==req)return;
- officialETF=official;
+ if(r!=='ETF')officialETF=[];
+ else officialJob.then(list=>{if(id===req){officialETF=list;if(mode==='value')render();}}).catch(()=>{});
  const map=new Map();
  for(const a of results)for(const q of a)if(!map.has(q.symbol))map.set(q.symbol,q);
  // Merge screeners without dropping candidates when either one returns only a few results.
@@ -36,14 +52,16 @@ async function refresh(force=false){
  let sample=false,source=results.flat().length&&tv.length?'Yahoo Finance + TradingView':tv.length?'TradingView':'Yahoo Finance';
  if((r==='ETF'&&map.size<12)||(!map.size&&watch[r])){
   sample=true;
-  const verified=await sampleQuotes(r,id,[...map.values()]);
+  const verified=r==='ETF'?await quickETF:await sampleQuotes(r,id,[...map.values()]);
   if(id!==req)return;
   for(const q of verified)if(!map.has(q.symbol))map.set(q.symbol,q);
   source=(tv.length?'TradingView + ':'')+'Yahoo Finance';
  }
  if(id!==req)return;
  if(map.size){
-  rows=[...map.values()];cache[r]={rows,at:Date.now(),sample,source};
+  const combined=new Map((r==='ETF'?rows:[]).map(q=>[q.symbol,q]));
+  for(const q of map.values())combined.set(q.symbol,q);
+  rows=[...combined.values()];cache[r]={rows,at:Date.now(),sample,source};
   try{localStorage.setItem('fh_market_radar_cache_v1',JSON.stringify(cache))}catch{}
   $('mrStatus').textContent=source+' · '+rows.length+' '+(r==='ETF'?'ETF con quotazioni disponibili':'titoli')+' · '+(sample?'selezione verificata, non classifica completa di mercato · ':'')+'recupero '+new Date().toLocaleTimeString('it-IT');
  }else{
