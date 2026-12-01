@@ -33,14 +33,14 @@ function parseReference(html,isin){const plain=textify(html);if(!plain.toUpperCa
  return m?unique([{t:localTime(m[2],m[3],m[4],17,45),p:price(m[1])}]):[];
 }
 async function yahooDaily(symbol){const failures=[];for(const host of ['query1.finance.yahoo.com','query2.finance.yahoo.com']){try{const data=await read('https://'+host+'/v8/finance/chart/'+encodeURIComponent(symbol)+'?range=10d&interval=1d',true);const r=data?.chart?.result?.[0],quotes=r?.indicators?.quote?.[0]?.close;if(String(r?.meta?.symbol||'').toUpperCase()!==symbol||String(r?.meta?.currency||'').toUpperCase()!=='EUR'||!Array.isArray(r?.timestamp)||!Array.isArray(quotes))throw Error('Identità/valuta/serie non valida');const points=unique(r.timestamp.map((t,i)=>({t:Number(t)*1000,p:Number(quotes[i])}))).filter(p=>p.t>Date.now()-10*86400000);if(points.length>=2)return points;throw Error('Storico troppo breve');}catch(e){failures.push(e.message)}}throw Error('Yahoo daily: '+failures.join('; ').slice(0,120));}
-async function intraday(isin,recent=false){const errors=[];const pages=await Promise.allSettled(Array.from({length:recent?3:14},(_,i)=>i+1).map(n=>read(contractsUrl(isin)+n).then(page=>parseTrades(page,isin))));
+async function intraday(isin,recent=false){const errors=[];const pages=await Promise.allSettled(Array.from({length:recent?4:26},(_,i)=>i+1).map(n=>read(contractsUrl(isin)+n).then(page=>parseTrades(page,isin))));
  let combined=[];for(const p of pages){if(p.status==='fulfilled')combined.push(...p.value);else errors.push(String(p.reason?.message||'errore'));}
  combined=unique(combined).filter(p=>p.t>Date.now()-7*86400000);
  if(combined.length<2)throw Error('Contratti Borsa insufficienti: '+errors.slice(0,2).join('; '));
  // Only the most recently traded session; a 1G chart must not connect different trading days.
  const latest=dayStamp(combined.at(-1).t);const current=combined.filter(p=>dayStamp(p.t)===latest);
  if(current.length<2)throw Error('Ultima sessione con meno di due contratti');
- return {points:current,source:'Borsa Italiana · contratti intraday GEM Milano',frequency:'intraday',session:latest,firstTradeAt:new Date(current[0].t).toISOString(),lastTradeAt:new Date(current.at(-1).t).toISOString(),samples:current.length,pagesChecked:recent?3:14};
+ return {points:current,source:'Borsa Italiana · contratti intraday GEM Milano',frequency:'intraday',session:latest,firstTradeAt:new Date(current[0].t).toISOString(),lastTradeAt:new Date(current.at(-1).t).toISOString(),samples:current.length,pagesChecked:recent?4:26};
 }
 async function weekly(isin,symbol){let daily=[];let source='';let errors=[];
  try{daily=await yahooDaily(symbol);source='Yahoo Finance · chiusure '+symbol+' EUR';}catch(e){errors.push(e.message)}

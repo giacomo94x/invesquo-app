@@ -60,3 +60,6 @@ Beta 10.9.98 — Modulo Alphabet storico ripristinato dal commit 8b55bf4b (Inves
 - Nuovi endpoint dedicati GEM per quotazioni e storico, con controllo ISIN/ticker EUR.
 - Prezzi Alphabet invariati: la funzione originaria `alphabet.js` resta identica alla beta funzionante.
 - Nessuna modifica alle fonti di ETF, futures, BTP, giochi e temi.
+
+## Beta 10.9.106
+- Test non distruttivo nella scheda degli ETF: confronto rendimento reale vs PMC arrotondato a tre decimali. Il rendimento ufficiale del portafoglio, costEur e registro delle operazioni rimangono invariati.
