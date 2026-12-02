@@ -193,7 +193,7 @@ function setupChart(){
  $('#fh8AB').onclick=e=>{isAB=!isAB;selected=[];e.currentTarget.classList.toggle('is-active',isAB);status.textContent=isAB?'Muovi il dito su A e sollevalo; ripeti per B.':'Sposta il dito sul grafico.';plot()};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))close()});
  window.addEventListener('resize',()=>{if(modal.classList.contains('open'))requestAnimationFrame(plot)});
- function ensureButton(){const src=sourceSvg();if(!src)return;let btn=$('#fh8Open');if(!btn){btn=document.createElement('button');btn.id='fh8Open';btn.type='button';btn.className='btn';btn.textContent='⛶ Ingrandisci';btn.style.cssText='position:absolute;right:10px;bottom:9px;z-index:7;border:1px solid #769ac0;background:#183b5d;color:white;border-radius:11px;padding:9px 12px;font-size:12px;font-weight:800;';detail.style.position='relative';detail.append(btn);btn.onclick=open;}
+ function ensureButton(){const src=sourceSvg();if(!src)return;let btn=$('#fh8Open');if(!btn){btn=document.createElement('button');btn.id='fh8Open';btn.type='button';btn.className='btn';btn.textContent='⛶ Ingrandisci';btn.style.cssText='position:relative;border:1px solid #769ac0;background:#183b5d;color:white;border-radius:11px;padding:9px 12px;font-size:12px;font-weight:800;';detail.append(btn);btn.onclick=open;}
  }
  const observer=new MutationObserver(ensureButton);observer.observe(detail,{childList:true});ensureButton();
 }
