@@ -1,3 +1,4 @@
+Beta 10.9.120: prezzi sincronizzati con ultimo punto grafico, timestamp fonte conservati, ETF 1 minuto quando disponibile, eliminato testo acquisizione.
 Beta 10.9.119: Finn usa le stesse espressioni e proporzioni in tutte le sezioni; il colore dinamico modifica solo la palette.
 Beta 10.9.116: GEM recupero invariato, palette dinamiche luminose, Liquid Glass potenziato, Mastro menu/statistiche, cache ricerche e Radar anti-race.
 Beta 10.9.115: proporzioni Mira/Mastro; quote nel donut; aggiornamento 1M+; Ingrandisci sotto Acquisti registrati; date a scadenza.
