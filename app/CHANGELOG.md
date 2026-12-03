@@ -1,5 +1,7 @@
-Beta 10.9.120: prezzi sincronizzati con ultimo punto grafico, timestamp fonte conservati, ETF 1 minuto quando disponibile, eliminato testo acquisizione.
-Beta 10.9.119: Finn usa le stesse espressioni e proporzioni in tutte le sezioni; il colore dinamico modifica solo la palette.
+Beta 10.9.23: fix selezione Noir X / Noir Blue: validazione del menu Aspetto allineata al renderer; palette scura Noir X indipendente dal tema base; asset version aggiornati.
+Beta 10.9.22: aggiunto Noir Blue, stile blu rivoluzionario separato da Noir X. Conservate entrambe le versioni e tutti gli altri stili.
+Beta 10.9.21: rinumerazione richiesta della build 10.9.118 (stesso codice funzionale e Noir X).
+Beta 10.9.118: pulsanti titoli responsivi su mobile in tutti i temi/stili; nuovo stile "Noir X" scuro premium; fix overflow pulsanti Storico rendimento/transazioni.
 Beta 10.9.116: GEM recupero invariato, palette dinamiche luminose, Liquid Glass potenziato, Mastro menu/statistiche, cache ricerche e Radar anti-race.
 Beta 10.9.115: proporzioni Mira/Mastro; quote nel donut; aggiornamento 1M+; Ingrandisci sotto Acquisti registrati; date a scadenza.
 Beta 10.9.114: Mastro con trasparenza reale; MAX Storico rendimento con asse temporale intero e dati ROI solo dal primo acquisto, miglior fonte storica.

@@ -1,0 +1,83 @@
+/* Finholdra 10.9.22 — Noir Blue: companion to the original Noir X, not a replacement. */
+body[data-appearance="noirblue"]{
+  color-scheme:dark;
+  --bg:#050f24;
+  --panel:#0b1c3c;
+  --panel2:#112c57;
+  --border:#305b91;
+  --text:#f4faff;
+  --muted:#aec8e5;
+  --blue:#68bdff;
+  --green:#41e5ab;
+  --red:#ff7897;
+  --fh-theme-bg:#050f24;
+  --fh-theme-panel:#0b1c3c;
+  --fh-theme-panel2:#112c57;
+  --fh-theme-border:#305b91;
+  --fh-theme-text:#f4faff;
+  --fh-theme-muted:#aec8e5;
+  --fh-theme-blue:#68bdff;
+  --fh-theme-green:#41e5ab;
+  --fh-theme-red:#ff7897;
+  --fh-theme-chart-surface:#091a36;
+  --fh-theme-chart-border:#3b75b1;
+  background:radial-gradient(ellipse at 82% 0%,rgba(37,103,218,.31),transparent 40%),
+    radial-gradient(ellipse at 6% 46%,rgba(30,93,191,.18),transparent 49%),
+    linear-gradient(160deg,#030916 0%,#07152e 55%,#040c1c 100%)!important;
+}
+body[data-appearance="noirblue"] header.top,
+body[data-appearance="noirblue"].fh-header-scrolled header.top{
+  background:linear-gradient(180deg,rgba(5,15,34,.97),rgba(7,22,44,.94))!important;
+  border-color:rgba(102,169,249,.13)!important;
+}
+body[data-appearance="noirblue"] :is(.card,.box,.setting-group,.favorite-row,.asset-detail-card,.fin-insight-panel,.account-panel,.app-modal-card,.asset-detail-sheet,.browse-categories,.search-results,.hero){
+  background:linear-gradient(145deg,rgba(15,42,83,.93),rgba(7,22,47,.95) 65%,rgba(9,29,60,.95))!important;
+  border:1px solid rgba(115,183,255,.28)!important;
+  border-radius:25px!important;
+  box-shadow:inset 0 1px 0 rgba(204,237,255,.18),inset 0 -1px 0 rgba(8,16,40,.44),
+    0 16px 38px rgba(0,5,21,.34),0 0 28px rgba(28,92,203,.08)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
+  backdrop-filter:blur(18px) saturate(155%)!important;
+}
+body[data-appearance="noirblue"] :is(.card,.hero,.app-modal-card,.asset-detail-sheet){position:relative}
+body[data-appearance="noirblue"] .hero{
+  background:linear-gradient(135deg,rgba(22,67,133,.94),rgba(6,23,53,.97))!important;
+  overflow:hidden;
+}
+body[data-appearance="noirblue"] .hero::after{
+  content:"";position:absolute;inset:auto -12% -42% auto;width:230px;height:230px;pointer-events:none;
+  border-radius:50%;background:radial-gradient(circle,rgba(89,174,255,.19),transparent 67%);filter:blur(10px)
+}
+body[data-appearance="noirblue"] :is(.btn,.gear-btn,.nav-tool,.chip,.timeline-range button,.asset-detail-ranges button,.seg button,.order-select,select,input:not([type=checkbox]):not([type=radio]),textarea){
+  background:linear-gradient(160deg,rgba(26,65,123,.95),rgba(11,35,75,.96))!important;
+  border:1px solid rgba(137,197,255,.28)!important;
+  border-radius:17px!important;color:#edf7ff!important;
+  box-shadow:inset 0 1px 0 rgba(218,244,255,.12),0 5px 15px rgba(0,9,38,.22)!important;
+}
+body[data-appearance="noirblue"] :is(.btn.primary,.nav-tool.active,.gear-btn.active,.seg button.selected,.timeline-range button.selected,.asset-detail-ranges button.selected){
+  background:linear-gradient(135deg,#82d5ff,#4298f5 54%,#527bf2)!important;
+  border-color:#a1e2ff!important;
+  color:#06203b!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.37),0 6px 21px rgba(40,143,246,.3)!important;
+}
+body[data-appearance="noirblue"] :is(h1,h2,h3,.hero strong,.daily-total strong,.asset-detail-metric strong){letter-spacing:-.043em;font-weight:800}
+body[data-appearance="noirblue"] .asset-col,
+body[data-appearance="noirblue"] .preview-cols>div,
+body[data-appearance="noirblue"] .hist-performance>div,
+body[data-appearance="noirblue"] .history-day-detail{
+  background:linear-gradient(145deg,rgba(19,54,104,.82),rgba(8,29,65,.93))!important;
+  border:1px solid rgba(116,181,253,.19)!important;border-radius:17px!important;
+}
+body[data-appearance="noirblue"] :is(.gain,.profit){color:#5bf0b8!important}
+body[data-appearance="noirblue"] .loss{color:#ff849d!important}
+body[data-appearance="noirblue"] select option,
+body[data-appearance="noirblue"] select optgroup{background:#102850!important;color:#ecf8ff!important}
+body[data-appearance="noirblue"] .favorite-row{padding:12px 14px}
+body[data-appearance="noirblue"] #fhHomeCapitalCard .fh115-plot,
+body[data-appearance="noirblue"] #fh115Fullscreen .fh115-modal-plot{background:#091a36!important;border-color:#427bb2!important}
+@media (prefers-reduced-transparency:reduce){
+  body[data-appearance="noirblue"] :is(.card,.box,.hero,.setting-group,.app-modal-card,.asset-detail-sheet){
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#0b1c3c!important;
+  }
+}
+@media (prefers-reduced-motion:reduce){body[data-appearance="noirblue"] *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
