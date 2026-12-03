@@ -14,7 +14,7 @@ function price(x){const s=String(x||'').trim();return Number(s.replace(/\./g,'')
 // Europe/Rome offset, including DST. Metadata carries the actual exchange date.
 function localTime(dd,mm,yyyy,hh=17,mi=30,ss=0){let year=Number(yyyy);if(year<100)year+=2000;const day=Number(dd),month=Number(mm),hour=Number(hh);if(year<2020||year>2100||day<1||day>31||month<1||month>12||hour>23)return NaN;const lastSun=(month)=>{const end=new Date(Date.UTC(year,month,0));return end.getUTCDate()-end.getUTCDay();};const summer=month>3&&month<10||month===3&&day>lastSun(3)||month===10&&day<lastSun(10);const offset=summer?2:1;return Date.UTC(year,month-1,day,hour-offset,Number(mi),Number(ss));}
 function dayStamp(t){return new Date(t).toISOString().slice(0,10)}
-function isGoodPoint(p){return Number.isFinite(p?.t)&&p.t>0&&p.t<Date.now()+3600000&&Number.isFinite(p?.p)&&p.p>=50&&p.p<=1000;}
+function isGoodPoint(p){return Number.isFinite(p?.t)&&p.t>0&&p.t<Date.now()+3600000&&Number.isFinite(p?.p)&&p.p>0&&p.p<=100000;}
 function unique(points){const m=new Map();for(const p of points){if(isGoodPoint(p))m.set(p.t,{t:p.t,p:p.p});}return [...m.values()].sort((a,b)=>a.t-b.t);}
 async function read(url,asJson=false){const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),asJson?4700:5200);try{const r=await fetch(url,{headers:HEADERS,signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);return asJson?r.json():r.text();}finally{clearTimeout(timeout);}}
 function pageDate(html,isin){const plain=textify(html);if(!plain.toUpperCase().includes(isin)||!/Global Equity Market|GEM/i.test(plain))throw Error('Identità GEM/ISIN non verificata');let m=plain.match(/Ultimo Contratto:\s*(\d{2})\/(\d{2})\/(\d{2,4})\s*(\d{1,2})[.:](\d{2})(?:[.:](\d{2}))?/i);return m?{d:m[1],m:m[2],y:m[3]}:null;}
@@ -22,10 +22,10 @@ function parseTrades(html,isin){const d=pageDate(html,isin);if(!d)return [];
  const plain=textify(html);const section=plain.split(/###?\s*Contratti|\bContratti\b\s+Numero Contratti\s*:/i).slice(-1)[0].split(/Cerca intraday per range temporale/i)[0];
  const points=[];
  // Format in rendered HTML: "Ora Prezzo Ultimo Contratto ... 15.16.54 254,55 +2,43 180 CT".
- const re=/(?:^|\s)(\d{1,2})[.:](\d{2})[.:](\d{2})\s+([0-9]{2,4},[0-9]{2,5})\s+[+\-]?[0-9]+,[0-9]+\s+\d+\s+(?:CT|BoB|BOB|BID|ASK)\b/g;
+ const re=/(?:^|\s)(\d{1,2})[.:](\d{2})[.:](\d{2})\s+([0-9]{1,6}(?:[.,][0-9]{1,5})?)\s+[+\-]?[0-9]+,[0-9]+\s+\d+\s+(?:CT|BoB|BOB|BID|ASK)\b/g;
  let match;while((match=re.exec(section))){const t=localTime(d.d,d.m,d.y,match[1],match[2],match[3]),p=price(match[4]);if(isGoodPoint({t,p}))points.push({t,p});}
  // Some rows omit the Tipo field. Parsing the explicit table cells avoids guessing from the price alone.
- if(!points.length){const rows=String(html).match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)||[];for(const row of rows){const cells=[...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(m=>textify(m[1]));if(cells.length<2)continue;const t=cells[0].match(/^(\d{1,2})[.:](\d{2})[.:](\d{2})$/),p=cells[1].match(/^\d{2,4},\d{2,5}$/);if(!t||!p)continue;const at=localTime(d.d,d.m,d.y,t[1],t[2],t[3]),value=price(cells[1]);if(isGoodPoint({t:at,p:value}))points.push({t:at,p:value});}}
+ if(!points.length){const rows=String(html).match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)||[];for(const row of rows){const cells=[...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(m=>textify(m[1]));if(cells.length<2)continue;const t=cells[0].match(/^(\d{1,2})[.:](\d{2})[.:](\d{2})$/),p=cells[1].match(/^\d{1,6}(?:[.,]\d{1,5})?$/);if(!t||!p)continue;const at=localTime(d.d,d.m,d.y,t[1],t[2],t[3]),value=price(cells[1]);if(isGoodPoint({t:at,p:value}))points.push({t:at,p:value});}}
  return unique(points);
 }
 function parseReference(html,isin){const plain=textify(html);if(!plain.toUpperCase().includes(isin)||!/Global Equity Market/i.test(plain))return [];

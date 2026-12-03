@@ -1,3 +1,4 @@
+Beta 10.9.116: GEM recupero invariato, palette dinamiche luminose, Liquid Glass potenziato, Mastro menu/statistiche, cache ricerche e Radar anti-race.
 Beta 10.9.115: proporzioni Mira/Mastro; quote nel donut; aggiornamento 1M+; Ingrandisci sotto Acquisti registrati; date a scadenza.
 Beta 10.9.114: Mastro con trasparenza reale; MAX Storico rendimento con asse temporale intero e dati ROI solo dal primo acquisto, miglior fonte storica.
 Beta 10.9.113: fix 1M+ e MAX, Mastro riallineato a Mira/Nexus, test 3 decimali rimosso, contatori store corretti.

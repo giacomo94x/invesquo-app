@@ -36,7 +36,18 @@ exports.handler = async event => {
   const results = [];
   for (const result of calls.slice(0,2)) if (result.status === 'fulfilled' && Array.isArray(result.value.quotes)) results.push(...result.value.quotes);
   for (const result of calls.slice(2)) if (result.status === 'fulfilled' && Array.isArray(result.value.symbols)) results.push(...result.value.symbols.map(convert).filter(Boolean));
-  const unique = new Map(); for (const r of results) { const id = String(r.symbol || '').toUpperCase(); if (!id) continue; if (!unique.has(id) || (unique.get(id).referenceOnly && !r.referenceOnly)) unique.set(id, r); }
+  const unique = new Map(); for (const r of results) {
+    const id = String(r.symbol || '').toUpperCase(); if (!id) continue;
+    const existing = unique.get(id);
+    if (!existing) { unique.set(id, r); continue; }
+    const preferred = existing.referenceOnly && !r.referenceOnly ? r : existing;
+    const secondary = preferred === existing ? r : existing;
+    if (!preferred.isin && /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(String(secondary.isin || '').toUpperCase())) preferred.isin = String(secondary.isin).toUpperCase();
+    if (!preferred.currency && secondary.currency) preferred.currency = secondary.currency;
+    if (!preferred.longname && secondary.longname) preferred.longname = secondary.longname;
+    if (!preferred.exchDisp && secondary.exchDisp) preferred.exchDisp = secondary.exchDisp;
+    unique.set(id, preferred);
+  }
   const quotes = [...unique.values()].slice(0, 90);
   return { statusCode: quotes.length ? 200 : calls.every(x => x.status === 'rejected') ? 503 : 200, headers, body: JSON.stringify({ quotes, sources: calls.map((r, i) => ({ name: i < 2 ? (i ? 'Yahoo Italia' : 'Yahoo') : 'TradingView', available: r.status === 'fulfilled' })) }) };
 };
