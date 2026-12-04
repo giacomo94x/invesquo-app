@@ -1,3 +1,4 @@
+Beta 10.9.28: bandierina SVG più grande correttamente impugnata dalla mano sinistra di Finn (a destra sullo schermo), anche durante le animazioni; aggiornato anchor SVG per evitare che la bandiera appaia staccata.
 Beta 10.9.27: bandierina di Finn attiva su tutte le schermate quando selezionato In tutta l’app; Noir Blue segue la tinta dinamica anche su card, pulsanti e pannelli.
 Beta 10.9.26: rimosso il sottolineato dai tab selezionati mantenendo alone e rilievo; bandierina di Finn più grande, in mano e animata con sventolio periodico.
 Beta 10.9.23: fix selezione Noir X / Noir Blue: validazione del menu Aspetto allineata al renderer; palette scura Noir X indipendente dal tema base; asset version aggiornati.
