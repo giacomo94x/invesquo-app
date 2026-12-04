@@ -1,3 +1,5 @@
+Beta 10.9.27: bandierina di Finn attiva su tutte le schermate quando selezionato In tutta l’app; Noir Blue segue la tinta dinamica anche su card, pulsanti e pannelli.
+Beta 10.9.26: rimosso il sottolineato dai tab selezionati mantenendo alone e rilievo; bandierina di Finn più grande, in mano e animata con sventolio periodico.
 Beta 10.9.23: fix selezione Noir X / Noir Blue: validazione del menu Aspetto allineata al renderer; palette scura Noir X indipendente dal tema base; asset version aggiornati.
 Beta 10.9.22: aggiunto Noir Blue, stile blu rivoluzionario separato da Noir X. Conservate entrambe le versioni e tutti gli altri stili.
 Beta 10.9.21: rinumerazione richiesta della build 10.9.118 (stesso codice funzionale e Noir X).

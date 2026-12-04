@@ -1,0 +1,71 @@
+/* Finholdra Beta 10.9.27: dynamic tint must win over Noir Blue's fixed blue paint.
+   Applies ONLY to the full-surface mode in all-app scope. The flag mode preserves
+   Noir Blue's palette; gains/losses and category charts retain semantic colors. */
+body[data-appearance="noirblue"][data-market-color-scope="all"][data-market-color-style="panel"][data-favorite-tint="up"]{
+  --fh27-accent:#39d48c;
+  --fh27-soft-glow:rgba(38,195,120,.21);
+}
+body[data-appearance="noirblue"][data-market-color-scope="all"][data-market-color-style="panel"][data-favorite-tint="down"]{
+  --fh27-accent:#ff789b;
+  --fh27-soft-glow:rgba(244,76,108,.20);
+}
+body[data-appearance="noirblue"][data-market-color-scope="all"][data-market-color-style="panel"][data-favorite-tint^="closed-"]{
+  --fh27-accent:var(--blue);
+  --fh27-soft-glow:rgba(100,120,165,.13);
+}
+body[data-appearance="noirblue"][data-market-color-scope="all"][data-market-color-style="panel"]:is([data-favorite-tint="up"],[data-favorite-tint="down"],[data-favorite-tint^="closed-"]){
+  background:radial-gradient(ellipse at 82% 0%,color-mix(in srgb,var(--panel2) 32%,transparent),transparent 48%),linear-gradient(150deg,var(--bg),color-mix(in srgb,var(--panel) 40%,var(--bg)))!important;
+}
+body[data-appearance="noirblue"][data-market-color-scope="all"][data-market-color-style="panel"]:is([data-favorite-tint="up"],[data-favorite-tint="down"],[data-favorite-tint^="closed-"]) :is(header.top,header.top .new-header-main){
+  background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--panel) 35%,var(--bg)))!important;
+  border-color:var(--border)!important;
+}
+body[data-appearance="noirblue"][data-market-color-scope="all"][data-market-color-style="panel"]:is([data-favorite-tint="up"],[data-favorite-tint="down"],[data-favorite-tint^="closed-"]) :is(
+  .card,.box,.setting-group,.favorite-row,.asset-detail-card,.fin-insight-panel,.account-panel,
+  .app-modal-card,.asset-detail-sheet,.browse-categories,.search-results,.hero,
+  .fh-radar-item,.fh-radar-summary>div,.fhstats-metric,.fhstats-high,.fhstats-low,
+  .fhstats-card,.history-day-detail,.history-section,.allocation-detail-item,
+  .fh115-readout,.fh115-modal-readout,.fh115-plot,.fh115-modal-plot,
+  #fhHomeCapitalCard,.nexus-card,.search-row,.notice,.asset-col,
+  .preview-cols>div,.hist-performance>div,.daily-history-view>div
+){
+  background:linear-gradient(148deg,color-mix(in srgb,var(--panel2) 34%,var(--panel)),var(--panel) 70%)!important;
+  border-color:var(--border)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 12px 30px rgba(0,0,0,.24),0 0 18px var(--fh27-soft-glow,transparent)!important;
+}
+body[data-appearance="noirblue"][data-market-color-scope="all"][data-market-color-style="panel"]:is([data-favorite-tint="up"],[data-favorite-tint="down"],[data-favorite-tint^="closed-"]) .hero{
+  background:linear-gradient(130deg,var(--panel2),var(--panel))!important;
+}
+body[data-appearance="noirblue"][data-market-color-scope="all"][data-market-color-style="panel"]:is([data-favorite-tint="up"],[data-favorite-tint="down"],[data-favorite-tint^="closed-"]) .hero::after{
+  background:radial-gradient(circle,color-mix(in srgb,var(--fh27-accent,var(--blue)) 26%,transparent),transparent 67%)!important;
+}
+body[data-appearance="noirblue"][data-market-color-scope="all"][data-market-color-style="panel"]:is([data-favorite-tint="up"],[data-favorite-tint="down"],[data-favorite-tint^="closed-"]) :is(
+  .btn,.gear-btn,.nav-tool,.chip,.timeline-range button,.asset-detail-ranges button,
+  .seg button,.order-select,select,input:not([type=checkbox]):not([type=radio]),textarea,
+  .history-method-switch button,.fhstats-ranges button,.fhstats-history-switch button,
+  .fh115-range button,.fh115-actions button,.fh115-tools button,.fh115-zoom button,
+  .fh-mira-mode,.mr-tabs button,.fh-radar-import button,.search-row
+){
+  background:linear-gradient(155deg,var(--panel2),color-mix(in srgb,var(--panel2) 55%,var(--panel)))!important;
+  border-color:var(--border)!important;
+  color:var(--text)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 5px 15px rgba(0,0,0,.17)!important;
+}
+body[data-appearance="noirblue"][data-market-color-scope="all"][data-market-color-style="panel"]:is([data-favorite-tint="up"],[data-favorite-tint="down"],[data-favorite-tint^="closed-"]) :is(
+  .btn.primary,.gear-btn.active,.nav-tool.active,.gear-btn.selected,.seg button.selected,
+  .timeline-range button.selected,.asset-detail-ranges button.selected,
+  .history-method-switch button.selected,.fhstats-ranges button.selected,
+  .fhstats-history-switch button.selected,.fh115-range button.selected,
+  .fh115-tools button.selected,.fh115-zoom button.selected,.fh-mira-mode.active
+){
+  background:linear-gradient(140deg,color-mix(in srgb,var(--fh27-accent,var(--blue)) 84%,white 16%),var(--fh27-accent,var(--blue)))!important;
+  border-color:color-mix(in srgb,var(--fh27-accent,var(--blue)) 72%,white 28%)!important;
+  color:#071723!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 0 0 2px var(--fh27-soft-glow,transparent),0 8px 24px var(--fh27-soft-glow,transparent)!important;
+}
+body[data-appearance="noirblue"][data-market-color-scope="all"][data-market-color-style="panel"]:is([data-favorite-tint="up"],[data-favorite-tint="down"],[data-favorite-tint^="closed-"]) :is(.donut-inner,.donut-hole,.donut-center){background:var(--panel)!important}
+body[data-appearance="noirblue"][data-market-color-scope="all"][data-market-color-style="panel"]:is([data-favorite-tint="up"],[data-favorite-tint="down"],[data-favorite-tint^="closed-"]) #dashboardView #donut::after{background:var(--panel)!important}
+/* Guarantee semantic red/green indicators remain legible on either palette. */
+body[data-appearance="noirblue"][data-market-color-scope="all"][data-market-color-style="panel"] .gain{color:var(--green)!important}
+body[data-appearance="noirblue"][data-market-color-scope="all"][data-market-color-style="panel"] .loss{color:var(--red)!important}
+/* The flag is not an overlay that changes the panel colors; its palette remains the chosen theme. */
