@@ -1,3 +1,4 @@
+Beta 10.9.31: Buoni Minori esistenti: diagnosi dati mancanti e stima degli interessi visibile in Investimenti. Nessun movimento inventato.
 Beta 10.9.30: proiezione giornaliera indicativa del risparmio postale a partire dal montante e dalla scadenza. Distinzione esplicita dai rendimenti contrattuali anticipati.
 Beta 10.9.29: colori icone Academy allineati alle categorie in Investimenti, comprese eventuali personalizzazioni.
 Beta 10.9.28: bandierina SVG più grande correttamente impugnata dalla mano sinistra di Finn (a destra sullo schermo), anche durante le animazioni; aggiornato anchor SVG per evitare che la bandiera appaia staccata.
