@@ -1,0 +1,1 @@
+Finholdra Beta 10.9.30 — Risparmio postale: proiezione giornaliera lorda su data di sottoscrizione, capitale e valore finale a scadenza; riepilogo di interessi e tasso annuo equivalente. Non è il valore di rimborso contrattuale. Mantenute le altre funzioni.
